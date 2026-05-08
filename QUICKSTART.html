@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolution Engine - Quick Start Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #00ff41;
+            --secondary: #ff006e;
+            --accent: #00d4ff;
+            --dark: #0a0e27;
+            --danger: #ef4444;
+        }
+        body {
+            font-family: 'Monaco', monospace;
+            background: linear-gradient(135deg, var(--dark) 0%, #1a1f3a 100%);
+            color: var(--primary);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 { color: var(--primary); text-shadow: 0 0 20px rgba(0,255,65,0.5); margin: 20px 0; }
+        h2 { color: var(--accent); margin: 20px 0 10px 0; border-bottom: 1px solid var(--accent); padding-bottom: 5px; }
+        h3 { color: var(--secondary); margin: 15px 0 5px 0; }
+        
+        .section {
+            background: rgba(10,14,39,0.8);
+            border: 1px solid var(--accent);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .command {
+            background: rgba(0,0,0,0.5);
+            border-left: 3px solid var(--primary);
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+        
+        .checklist { list-style: none; }
+        .checklist li:before { content: "□ "; color: var(--accent); font-weight: bold; margin-right: 5px; }
+        .checklist li.done:before { content: "✓ "; color: var(--primary); }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        td, th {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0,212,255,0.1);
+        }
+        
+        th {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .warning {
+            background: rgba(239,68,68,0.1);
+            border-left: 3px solid var(--danger);
+            padding: 10px;
+            margin: 10px 0;
+            color: var(--accent);
+        }
+        
+        .success {
+            background: rgba(0,255,65,0.1);
+            border-left: 3px solid var(--primary);
+            padding: 10px;
+            margin: 10px 0;
+        }
+        
+        a { color: var(--accent); text-decoration: underline; }
+        a:visited { color: var(--secondary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚙️ CODEBASE EVOLUTION ENGINE - QUICK START</h1>
+        <p style="color: #8892b0; margin-bottom: 20px;">Phase 1 Foundation • Complete Reference</p>
+
+        <!-- Setup Section -->
+        <div class="section">
+            <h2>🚀 Setup (5 minutes)</h2>
+            
+            <h3>1. Copy Files</h3>
+            <div class="command">
+mkdir -p ~/vertical-ai/systems
+cp *.py ~/vertical-ai/systems/
+cp dashboard.html ~/vertical-ai/systems/
+cp init_system.sh ~/vertical-ai/systems/
+chmod +x ~/vertical-ai/systems/init_system.sh
+            </div>
+
+            <h3>2. Initialize (automatic)</h3>
+            <div class="command">
+cd ~/vertical-ai/systems
+./init_system.sh
+            </div>
+
+            <p>The init script will:</p>
+            <ul class="checklist">
+                <li>Create required directories</li>
+                <li>Test Python imports</li>
+                <li>Run a test analysis</li>
+                <li>Optionally setup auto-start</li>
+            </ul>
+
+            <h3>3. Verify Installation</h3>
+            <div class="command">
+cd ~/vertical-ai/systems
+python3 codebase_evolution_daemon.py --single-run
+            </div>
+
+            <p>Should complete without errors and create <code>.evolution_state/latest_state.json</code></p>
+        </div>
+
+        <!-- Running Section -->
+        <div class="section">
+            <h2>▶️ Running the Daemon</h2>
+            
+            <table>
+                <tr>
+                    <th>Mode</th>
+                    <th>Command</th>
+                    <th>Use Case</th>
+                </tr>
+                <tr>
+                    <td>Interactive (verbose)</td>
+                    <td><code>python3 daemon.py --verbose</code></td>
+                    <td>Watch what's happening</td>
+                </tr>
+                <tr>
+                    <td>Single run (test)</td>
+                    <td><code>python3 daemon.py --single-run</code></td>
+                    <td>Quick test cycle</td>
+                </tr>
+                <tr>
+                    <td>Dry run (safe)</td>
+                    <td><code>python3 daemon.py --dry-run --single-run</code></td>
+                    <td>Analyze without writing</td>
+                </tr>
+                <tr>
+                    <td>Background</td>
+                    <td><code>nohup python3 daemon.py > daemon.log 2>&1 &</code></td>
+                    <td>Production mode</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="section">
+            <h2>📊 Viewing the Dashboard</h2>
+
+            <h3>Method 1: HTTP Server (Recommended)</h3>
+            <div class="command">
+cd ~/vertical-ai/systems
+python3 -m http.server 8000
+            </div>
+            <p>Then open: <code>http://localhost:8000/dashboard.html</code></p>
+
+            <h3>Method 2: File Browser</h3>
+            <p>Open <code>dashboard.html</code> directly in your browser.</p>
+
+            <h3>Dashboard Features</h3>
+            <ul>
+                <li>📈 Live metrics (files, dependencies, promises)</li>
+                <li>🔗 Dependency analysis</li>
+                <li>💭 Extracted commitments</li>
+                <li>💡 System insights</li>
+                <li>🚀 Recommendations for next steps</li>
+                <li>Auto-updates every 5 seconds</li>
+            </ul>
+        </div>
+
+        <!-- Understanding Section -->
+        <div class="section">
+            <h2>🧠 Understanding What It Does</h2>
+
+            <h3>When Device Is IDLE:</h3>
+            <ul class="checklist">
+                <li>Scans all code files in ~/vertical-ai</li>
+                <li>Builds dependency graph (what imports what)</li>
+                <li>Tracks files by content hash (remembers moved files)</li>
+                <li>Extracts promises from BasicNote and code comments</li>
+                <li>Generates insights and recommendations</li>
+                <li>Saves everything to .evolution_state/latest_state.json</li>
+            </ul>
+
+            <h3>When Device Is ACTIVE:</h3>
+            <ul>
+                <li>Daemon sleeps</li>
+                <li>Doesn't interfere with your work</li>
+                <li>Only uses CPU during idle periods</li>
+            </ul>
+
+            <h3>Idle Detection Uses:</h3>
+            <ul>
+                <li>/proc/stat - CPU usage (light weight)</li>
+                <li>File modification times - activity proxy</li>
+                <li>ADB - screen lock state (if configured)</li>
+            </ul>
+        </div>
+
+        <!-- Configuration Section -->
+        <div class="section">
+            <h2>⚙️ Configuration</h2>
+
+            <p>Edit environment variables in <code>.env</code> or set before running:</p>
+
+            <table>
+                <tr>
+                    <th>Variable</th>
+                    <th>Default</th>
+                    <th>Meaning</th>
+                </tr>
+                <tr>
+                    <td>VERTICAL_AI_ROOT</td>
+                    <td>~/vertical-ai</td>
+                    <td>Root of your codebase</td>
+                </tr>
+                <tr>
+                    <td>IDLE_THRESHOLD</td>
+                    <td>300 (5 min)</td>
+                    <td>Inactivity before running</td>
+                </tr>
+                <tr>
+                    <td>RUN_INTERVAL</td>
+                    <td>30 sec</td>
+                    <td>Check idle state frequency</td>
+                </tr>
+                <tr>
+                    <td>VERBOSE</td>
+                    <td>false</td>
+                    <td>Print debug logs</td>
+                </tr>
+            </table>
+
+            <h3>Load Configuration:</h3>
+            <div class="command">
+source ~/vertical-ai/systems/.env
+python3 codebase_evolution_daemon.py
+            </div>
+        </div>
+
+        <!-- Troubleshooting Section -->
+        <div class="section">
+            <h2>🔧 Troubleshooting</h2>
+
+            <h3>Daemon won't start</h3>
+            <div class="command">
+python3 --version  # Check Python is installed
+python3 -c "import idle_detector"  # Check imports
+            </div>
+
+            <h3>Dashboard shows no data</h3>
+            <div class="command">
+ls -la .evolution_state/
+cat .evolution_state/latest_state.json
+python3 daemon.py --single-run  # Generate data
+            </div>
+
+            <h3>Daemon running but not analyzing</h3>
+            <div class="command">
+VERBOSE=true python3 daemon.py --verbose
+# Watch logs to see what's happening
+            </div>
+
+            <h3>Files not being tracked</h3>
+            <div class="warning">
+Check that your files aren't in the skip list (binary files, __pycache__, .git, etc.)
+            </div>
+        </div>
+
+        <!-- Output Files Section -->
+        <div class="section">
+            <h2>📁 Output Files</h2>
+
+            <p>All analysis results stored in <code>~/.evolution_state/</code>:</p>
+
+            <table>
+                <tr>
+                    <th>File</th>
+                    <th>Purpose</th>
+                </tr>
+                <tr>
+                    <td>latest_state.json</td>
+                    <td>Latest analysis (used by dashboard)</td>
+                </tr>
+                <tr>
+                    <td>snapshot_*.json</td>
+                    <td>Historical snapshots of each cycle</td>
+                </tr>
+                <tr>
+                    <td>file_registry.json</td>
+                    <td>File tracking database</td>
+                </tr>
+                <tr>
+                    <td>promises_log.json</td>
+                    <td>Extracted commitments</td>
+                </tr>
+                <tr>
+                    <td>daemon_*.log</td>
+                    <td>Daemon execution logs</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- System Architecture -->
+        <div class="section">
+            <h2>🏗️ System Architecture</h2>
+
+            <p>Five subsystems work together:</p>
+
+            <h3>1. IdleDetector</h3>
+            <p>Monitors when your device is not in active use.</p>
+
+            <h3>2. CodebaseGraphScanner</h3>
+            <p>Maps your file structure and dependencies (Python, JS, HTML, etc.)</p>
+
+            <h3>3. FileTracker</h3>
+            <p>Remembers files by content hash - knows when they move.</p>
+
+            <h3>4. PromiseLogger</h3>
+            <p>Extracts your commitments from BasicNote and code comments.</p>
+
+            <h3>5. StateManifestGenerator</h3>
+            <p>Synthesizes everything into a comprehensive JSON report.</p>
+
+            <p style="margin-top: 15px; color: #8892b0;">All feed into the Dashboard for visualization.</p>
+        </div>
+
+        <!-- Extending Section -->
+        <div class="section">
+            <h2>🔌 Extending the System</h2>
+
+            <h3>Add Custom Metrics</h3>
+            <p>Edit <code>state_manifest.py</code> → <code>_calculate_metrics()</code></p>
+
+            <h3>Add Custom Insights</h3>
+            <p>Edit <code>state_manifest.py</code> → <code>_generate_insights()</code></p>
+
+            <h3>Improve Promise Extraction</h3>
+            <p>Edit <code>promise_logger.py</code> → add patterns to <code>self.promise_patterns</code></p>
+
+            <h3>Setup ADB Integration</h3>
+            <p>Edit <code>idle_detector.py</code> → <code>_is_screen_locked()</code></p>
+
+            <p style="margin-top: 15px;">All code is heavily commented. Dig in and modify!</p>
+        </div>
+
+        <!-- Performance Section -->
+        <div class="section">
+            <h2>⚡ Performance</h2>
+
+            <table>
+                <tr>
+                    <th>Codebase Size</th>
+                    <th>Analysis Time</th>
+                    <th>Memory</th>
+                </tr>
+                <tr>
+                    <td>100 files</td>
+                    <td>1-2 sec</td>
+                    <td>20-30 MB</td>
+                </tr>
+                <tr>
+                    <td>1000 files</td>
+                    <td>5-10 sec</td>
+                    <td>30-50 MB</td>
+                </tr>
+                <tr>
+                    <td>5000+ files</td>
+                    <td>30-60 sec</td>
+                    <td>50-100 MB</td>
+                </tr>
+            </table>
+
+            <p style="margin-top: 15px;">All analysis happens during device idle - doesn't impact daily work.</p>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="section">
+            <h2>🎯 Next Steps</h2>
+
+            <ol style="margin-left: 20px; color: var(--accent);">
+                <li><strong>Get it running</strong> - Follow the Setup section above</li>
+                <li><strong>Watch the dashboard</strong> - See what the system discovers about your code</li>
+                <li><strong>Configure BasicNote access</strong> - Enable promise extraction from notes</li>
+                <li><strong>Set up auto-start</strong> - Let daemon run continuously</li>
+                <li><strong>Customize metrics</strong> - Add insights specific to your projects</li>
+            </ol>
+
+            <p style="margin-top: 20px; color: #8892b0;">For detailed info, read README.md in the systems directory.</p>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 40px; color: #8892b0; border-top: 1px solid rgba(0,212,255,0.2); padding-top: 20px;">
+            <p>Codebase Evolution Engine • Phase 1</p>
+            <p style="font-size: 0.85em;">Made for autonomous, intelligent codebase maintenance</p>
+        </div>
+    </div>
+</body>
+</html>

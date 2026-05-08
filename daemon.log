@@ -1,0 +1,23 @@
+nohup: ignoring input
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/vertical-ai/systems/codebase_evolution_daemon.py", line 387, in <module>
+    main()
+    ~~~~^^
+  File "/data/data/com.termux/files/home/vertical-ai/systems/codebase_evolution_daemon.py", line 382, in main
+    daemon = CodebaseEvolutionDaemon(config)
+  File "/data/data/com.termux/files/home/vertical-ai/systems/codebase_evolution_daemon.py", line 146, in __init__
+    self.idle_detector = IdleDetector()
+                         ~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/vertical-ai/systems/idle_detector.py", line 38, in __init__
+    self._detect_available_methods()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/home/vertical-ai/systems/idle_detector.py", line 43, in _detect_available_methods
+    if Path("/proc/stat").exists():
+       ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/pathlib/_abc.py", line 450, in exists
+    self.stat(follow_symlinks=follow_symlinks)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.13/pathlib/_local.py", line 515, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/proc/stat'

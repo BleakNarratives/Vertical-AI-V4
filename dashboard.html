@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codebase Evolution Engine - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ff41;
+            --secondary: #ff006e;
+            --accent: #00d4ff;
+            --dark: #0a0e27;
+            --darker: #050810;
+            --neutral: #8892b0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Monaco', 'Courier New', monospace;
+            background: linear-gradient(135deg, var(--darker) 0%, #1a1f3a 100%);
+            color: var(--primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Scanline effect background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 65, 0.03),
+                rgba(0, 255, 65, 0.03) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            margin-bottom: 10px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: var(--neutral);
+            font-size: 0.9em;
+        }
+
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .status-item {
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid var(--primary);
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .status-item .label {
+            color: var(--neutral);
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .status-item .value {
+            font-size: 1.8em;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: rgba(10, 14, 39, 0.8);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-header {
+            color: var(--accent);
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: var(--neutral);
+            font-size: 0.9em;
+        }
+
+        .metric-value {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            height: 200px;
+            background: rgba(5, 8, 16, 0.5);
+            border-radius: 4px;
+            padding: 15px;
+        }
+
+        .file-type-bar {
+            display: flex;
+            height: 30px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .bar-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75em;
+            color: var(--dark);
+            font-weight: bold;
+        }
+
+        .promise-list {
+            margin-top: 15px;
+        }
+
+        .promise-item {
+            background: rgba(255, 0, 110, 0.05);
+            border-left: 3px solid var(--secondary);
+            padding: 10px 12px;
+            margin: 8px 0;
+            border-radius: 2px;
+            font-size: 0.9em;
+            color: var(--accent);
+        }
+
+        .promise-item .source {
+            color: var(--neutral);
+            font-size: 0.8em;
+            margin-top: 3px;
+        }
+
+        .insight-item {
+            background: rgba(16, 185, 129, 0.05);
+            border-left: 3px solid var(--success);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 2px;
+            color: var(--accent);
+            font-size: 0.9em;
+        }
+
+        .recommendation {
+            background: rgba(245, 158, 11, 0.05);
+            border-left: 3px solid var(--warning);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 2px;
+            color: var(--accent);
+            font-size: 0.85em;
+        }
+
+        .recommendation .action {
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .recommendation .reason {
+            color: var(--neutral);
+            font-size: 0.85em;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(0, 255, 65, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s ease;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .idle-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-size: 0.9em;
+            margin-left: 20px;
+        }
+
+        .idle-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        .idle-dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .code-snippet {
+            background: rgba(5, 8, 16, 0.8);
+            border: 1px solid var(--accent);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: var(--primary);
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--neutral);
+            font-size: 0.8em;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .status-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <h1>⚙️ CODE CITY EVOLUTION</h1>
+                    <p>Phase 1 - Autonomous Codebase Daemon</p>
+                </div>
+                <div class="idle-indicator">
+                    <span>System</span>
+                    <div class="idle-dot" id="idleDot"></div>
+                    <span id="statusText">Monitoring...</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="label">Files Tracked</div>
+                <div class="value" id="filCount">0</div>
+            </div>
+            <div class="status-item">
+                <div class="label">Dependencies</div>
+                <div class="value" id="depCount">0</div>
+            </div>
+            <div class="status-item">
+                <div class="label">Promises Found</div>
+                <div class="value" id="promCount">0</div>
+            </div>
+            <div class="status-item">
+                <div class="label">Analysis Cycles</div>
+                <div class="value" id="cycleCount">0</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="panel">
+                <div class="panel-header">📊 Codebase Metrics</div>
+                <div class="metric-row">
+                    <span class="metric-label">Total Code Size</span>
+                    <span class="metric-value" id="totalSize">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Code Lines</span>
+                    <span class="metric-value" id="codeLines">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Avg File Size</span>
+                    <span class="metric-value" id="avgSize">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">File Types</span>
+                    <span class="metric-value" id="fileTypes">--</span>
+                </div>
+                <div class="chart-container">
+                    <div class="file-type-bar" id="fileTypeBar"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">🔗 Dependency Insights</div>
+                <div class="metric-row">
+                    <span class="metric-label">Total Dependencies</span>
+                    <span class="metric-value" id="totalDeps">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Most Connected</span>
+                    <span class="metric-value" id="mostConnected">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Circular Deps</span>
+                    <span class="metric-value" id="circulars">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Dependency Depth</span>
+                    <span class="metric-value" id="depthVal">--</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%; animation: slideRight 2s infinite;"></div>
+                </div>
+                <div style="font-size: 0.85em; color: var(--neutral); margin-top: 10px;">
+                    System integrity: <span id="integrityScore">--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="panel">
+                <div class="panel-header">💭 Promises & Commitments</div>
+                <div class="metric-row">
+                    <span class="metric-label">New This Cycle</span>
+                    <span class="metric-value" id="newProm">0</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">From BasicNote</span>
+                    <span class="metric-value" id="fromNotes">0</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">From Code Comments</span>
+                    <span class="metric-value" id="fromCode">0</span>
+                </div>
+                <div class="promise-list" id="promiseList"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">💡 System Insights</div>
+                <div id="insightList"></div>
+            </div>
+        </div>
+
+        <div class="panel full-width">
+            <div class="panel-header">🚀 Evolution Recommendations</div>
+            <div id="recommendationList"></div>
+        </div>
+
+        <div class="panel full-width">
+            <div class="panel-header">📈 Latest Analysis Cycle</div>
+            <div style="color: var(--neutral); font-size: 0.9em; margin-bottom: 15px;">
+                <span id="lastAnalysis">--</span>
+            </div>
+            <div class="code-snippet" id="analysisLog">
+                [No data yet - run first analysis cycle]
+            </div>
+        </div>
+
+        <footer>
+            Codebase Evolution Engine • Phase 1 Foundation
+            <br>
+            <span style="font-size: 0.8em;">Version 1.0.0 | Made for autonomous evolution</span>
+        </footer>
+    </div>
+
+    <style>
+        @keyframes slideRight {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+
+    <script>
+        /**
+         * DASHBOARD SCRIPT
+         * Loads and displays manifest data from the evolution daemon
+         * 
+         * This polls for latest_state.json and renders it nicely
+         */
+
+        const MANIFEST_PATH = './.evolution_state/latest_state.json';
+        const POLL_INTERVAL = 5000; // 5 seconds
+
+        async function loadManifest() {
+            try {
+                const response = await fetch(MANIFEST_PATH);
+                if (!response.ok) {
+                    console.debug('Manifest not available yet');
+                    return null;
+                }
+                return await response.json();
+            } catch (e) {
+                console.debug('Could not load manifest:', e.message);
+                return null;
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function renderManifest(data) {
+            if (!data) return;
+
+            const manifest = data.manifest;
+            const structure = manifest.codebase_structure || {};
+            const fileStatus = manifest.file_status || {};
+            const dependencies = manifest.dependencies || {};
+            const promises = manifest.promises || {};
+            const metrics = manifest.metrics || {};
+            const insights = manifest.insights || [];
+            const recommendations = manifest.recommendations || [];
+
+            // Update status bar
+            document.getElementById('filCount').textContent = structure.total_files || 0;
+            document.getElementById('depCount').textContent = dependencies.total_dependencies || 0;
+            document.getElementById('promCount').textContent = promises.total || 0;
+            document.getElementById('cycleCount').textContent = data.cycle || 1;
+
+            // Update metrics
+            document.getElementById('totalSize').textContent = 
+                formatBytes(fileStatus.size_bytes_total || 0);
+            document.getElementById('codeLines').textContent = 
+                (metrics.code_lines || 0).toLocaleString();
+            document.getElementById('avgSize').textContent = 
+                formatBytes(metrics.file_size_distribution?.avg_bytes || 0);
+
+            const fileTypes = structure.file_types || {};
+            document.getElementById('fileTypes').textContent = Object.keys(fileTypes).length;
+
+            // Render file type distribution
+            renderFileTypeBar(fileTypes);
+
+            // Dependencies
+            document.getElementById('totalDeps').textContent = 
+                dependencies.total_dependencies || 0;
+            const mostImported = dependencies.most_imported || [];
+            document.getElementById('mostConnected').textContent =
+                mostImported.length > 0 ? mostImported[0][1] : '0';
+            document.getElementById('circulars').textContent = 
+                (dependencies.circular_dependencies || []).length;
+            document.getElementById('depthVal').textContent =
+                dependencies.dependency_depth || '0';
+
+            // Integrity score
+            const integrityScore = calculateIntegrity(data);
+            document.getElementById('integrityScore').textContent = integrityScore + '%';
+
+            // Promises
+            document.getElementById('newProm').textContent = promises.new_this_cycle || 0;
+            document.getElementById('fromNotes').textContent = 
+                promises.by_source?.basicnote || 0;
+            document.getElementById('fromCode').textContent = 
+                promises.by_source?.code_comment || 0;
+
+            renderPromises(promises.recent_promises || []);
+            renderInsights(insights);
+            renderRecommendations(recommendations);
+
+            // Last analysis
+            document.getElementById('lastAnalysis').textContent = 
+                'Cycle #' + data.cycle + ' • ' + new Date(data.timestamp).toLocaleString();
+
+            updateIdleStatus(data.cycle);
+        }
+
+        function renderFileTypeBar(fileTypes) {
+            const container = document.getElementById('fileTypeBar');
+            container.innerHTML = '';
+
+            const total = Object.values(fileTypes).reduce((a, b) => a + b, 0);
+            const colors = ['#00ff41', '#ff006e', '#00d4ff', '#10b981', '#f59e0b'];
+
+            Object.entries(fileTypes).forEach(([type, count], i) => {
+                const percentage = (count / total) * 100;
+                const color = colors[i % colors.length];
+                
+                const segment = document.createElement('div');
+                segment.className = 'bar-segment';
+                segment.style.width = percentage + '%';
+                segment.style.backgroundColor = color;
+                segment.textContent = type.length > 0 ? type[0].toUpperCase() : '?';
+                segment.title = `${type}: ${count} files`;
+                
+                container.appendChild(segment);
+            });
+        }
+
+        function renderPromises(promises) {
+            const container = document.getElementById('promiseList');
+            container.innerHTML = '';
+
+            if (promises.length === 0) {
+                container.innerHTML = '<div style="color: var(--neutral); font-size: 0.9em;">No recent promises</div>';
+                return;
+            }
+
+            promises.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'promise-item';
+                item.innerHTML = `
+                    <div>${p.text.substring(0, 60)}${p.text.length > 60 ? '...' : ''}</div>
+                    <div class="source">${p.source}</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderInsights(insights) {
+            const container = document.getElementById('insightList');
+            container.innerHTML = '';
+
+            if (insights.length === 0) {
+                container.innerHTML = '<div style="color: var(--neutral); font-size: 0.9em;">Analyzing...</div>';
+                return;
+            }
+
+            insights.forEach(insight => {
+                const item = document.createElement('div');
+                item.className = 'insight-item';
+                item.textContent = insight;
+                container.appendChild(item);
+            });
+        }
+
+        function renderRecommendations(recommendations) {
+            const container = document.getElementById('recommendationList');
+            container.innerHTML = '';
+
+            if (recommendations.length === 0) {
+                container.innerHTML = '<div style="color: var(--neutral); font-size: 0.9em;">No recommendations at this time</div>';
+                return;
+            }
+
+            recommendations.forEach(rec => {
+                const item = document.createElement('div');
+                item.className = 'recommendation';
+                item.innerHTML = `
+                    <div class="action">${rec.action}</div>
+                    <div class="reason">${rec.reason}</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function calculateIntegrity(data) {
+            // Simple heuristic: 100% base, minus points for issues
+            let score = 100;
+            
+            const deps = data.manifest.dependencies || {};
+            if (deps.circular_dependencies?.length > 0) score -= 10;
+            
+            const promises = data.manifest.promises || {};
+            if (promises.total > 20) score -= 5;
+            
+            return Math.max(50, Math.min(100, score));
+        }
+
+        function updateIdleStatus(cycle) {
+            const dot = document.getElementById('idleDot');
+            const text = document.getElementById('statusText');
+            
+            if (cycle > 0) {
+                dot.classList.add('active');
+                text.textContent = 'Online';
+            } else {
+                text.textContent = 'Initializing...';
+            }
+        }
+
+        async function poll() {
+            const manifest = await loadManifest();
+            if (manifest) {
+                renderManifest(manifest);
+            }
+        }
+
+        // Initial load
+        poll();
+
+        // Poll for updates
+        setInterval(poll, POLL_INTERVAL);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' && e.ctrlKey) {
+                e.preventDefault();
+                poll();
+            }
+        });
+
+        console.log('Dashboard loaded. Press Ctrl+R to refresh.');
+    </script>
+</body>
+</html>
